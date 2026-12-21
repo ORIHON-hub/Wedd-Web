@@ -118,6 +118,24 @@
       .rider img:last-child { opacity: 1; }
     }
 
+    /* loading screen: stays up until every image is ready */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      background: #fff6e8;
+      color: #8a6a4a;
+      font-family: Georgia, serif;
+      text-align: center;
+      transition: opacity 0.6s ease, visibility 0.6s;
+    }
+    .loader.hide { opacity: 0; visibility: hidden; }
+    .loader p { margin: 0 0 1rem; font-size: 1.15rem; letter-spacing: 0.08em; }
+    .loader .track { width: min(14rem, 60vw); height: 3px; margin: 0 auto; background: rgba(138, 106, 74, 0.25); border-radius: 3px; overflow: hidden; }
+    .loader .track i { display: block; width: 0; height: 100%; background: #8a6a4a; transition: width 0.3s ease; }
+
     /* smooth fade into the next page */
     .fade {
       position: fixed;
@@ -133,6 +151,13 @@
   </style>
 </head>
 <body>
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <div>
+      <p>Preparing our invitation…</p>
+      <div class="track"><i id="bar"></i></div>
+    </div>
+  </div>
+
   <img class="bg" src="../image/Bantayan Island Sunset Road BG.webp" alt="" fetchpriority="high" decoding="async">
 
   <div class="rider">
@@ -183,32 +208,45 @@
     const dropFrames = Array.from({ length: 13 }, (_, i) => `../image/Lframe${i + 1}.${LFRAME_EXT}`);
     const bobFrames = [`../image/Lframe14.${LFRAME_EXT}`, `../image/Lframe15.${LFRAME_EXT}`];
 
-    // Loading order: first the background and the rider (so the ride starts fast),
-    // then the letter frames and the GIF quietly in the background while the rider crosses.
-    const preloaded = [];
-    function loadSecondary() {
-      [...dropFrames, ...bobFrames].forEach(src => {
+    // ---------- load everything first, then start ----------
+    const MAX_WAIT_MS = 25000;      // on a very slow connection, start anyway after this long
+    const preloaded = [];           // kept in a list so the browser doesn't discard the images
+    const loaderEl = document.getElementById('loader');
+    const bar = document.getElementById('bar');
+    const total = 1 + rider.querySelectorAll('img').length + dropFrames.length + bobFrames.length + 1;
+    let loaded = 0;
+    const done = () => { loaded++; bar.style.width = Math.round(loaded / total * 100) + '%'; };
+
+    const tasks = [
+      // background and rider frames (already in the page)
+      ...[bg, ...rider.querySelectorAll('img')].map(img => img.decode().catch(() => {}).then(done)),
+      // every letter frame
+      ...[...dropFrames, ...bobFrames].map(src => {
         const img = new Image();
         img.decoding = 'async';
-        img.fetchPriority = 'low';
         img.src = src;
-        preloaded.push(img);          // kept in a list so the browser doesn't discard them
-      });
-      // work out where the envelope sits and read the GIF's length, when the browser is idle
+        preloaded.push(img);
+        return img.decode().catch(() => {}).then(done);
+      }),
+      // the opening GIF
+      prepareGif(OPEN_GIF).then(done)
+    ];
+
+    Promise.race([
+      Promise.all(tasks),
+      new Promise(resolve => setTimeout(resolve, MAX_WAIT_MS))
+    ]).then(() => {
+      bar.style.width = '100%';
+      loaderEl.classList.add('hide');                      // fade the loading screen away
+      setTimeout(() => {
+        loaderEl.remove();
+        document.body.classList.add('go');                 // then the ride starts
+      }, 600);
+      // work out where the envelope sits, when the browser is idle
       const idle = window.requestIdleCallback || (fn => setTimeout(fn, 300));
       idle(() => {
         [...bobFrames, OPEN_GIF].forEach(src => measure(src).then(m => { measures[src] = m; }));
-        prepareGif(OPEN_GIF);
       });
-    }
-
-    // start the ride only once the background and rider frames are decoded, so nothing pops in
-    Promise.race([
-      Promise.all([bg, ...rider.querySelectorAll('img')].map(img => img.decode().catch(() => {}))),
-      new Promise(resolve => setTimeout(resolve, 4000))     // never wait more than 4 seconds
-    ]).then(() => {
-      document.body.classList.add('go');
-      loadSecondary();
     });
 
     // ---------- find where the envelope sits inside an image ----------
@@ -250,7 +288,7 @@
 
     async function prepareGif(url) {
       try {
-        const res = await fetch(url, { priority: 'low' });
+        const res = await fetch(url);
         const buf = new Uint8Array(await res.arrayBuffer());
 
         // 1) add up every frame's delay to get the real length
