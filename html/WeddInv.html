@@ -590,6 +590,22 @@ footer .btn{display:block;margin:1.5rem auto 0}
   });
   syncMusicUI();
 
+  // Pause the music when the page is hidden (tab switched, window minimized, phone locked)
+  // and resume it when the visitor comes back, but only if it was playing before.
+  let resumeAfterHidden = false;
+  const pauseWhenHidden = () => {
+    if (!music.paused) { resumeAfterHidden = true; music.pause(); }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      pauseWhenHidden();
+    } else if (resumeAfterHidden) {
+      resumeAfterHidden = false;
+      music.play().catch(() => {});
+    }
+  });
+  addEventListener("pagehide", pauseWhenHidden);   // some phone browsers fire this instead
+
   // Back to top button in the footer.
   document.getElementById("to-top").addEventListener("click", () => {
     scrollTo({ top: 0, behavior: reduceMotion() ? "auto" : "smooth" });
