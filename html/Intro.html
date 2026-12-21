@@ -247,6 +247,7 @@
       idle(() => {
         [...bobFrames, OPEN_GIF].forEach(src => measure(src).then(m => { measures[src] = m; }));
       });
+      setTimeout(warmNextPage, 1000);                      // start loading the next page in the background
     });
 
     // ---------- find where the envelope sits inside an image ----------
@@ -315,6 +316,46 @@
         // if anything fails, the original GIF is used (it will loop)
       }
     }
+    // ---------- get the next page ready while the visitor watches the intro ----------
+    const FONTS_CSS = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Italianno&family=Jost:wght@300;400&display=swap';
+    const NEXT_FILES = [                                  // what the first screen of WeddInv.html needs
+      '../image/Elegant%20Blue-Gray%20Wedding%20Invitation%20Envelope.png',
+      '../image/S%26C%20logo.png'
+    ];
+    const NEXT_VIDEO = '../video/Tittle%20Name%20BG.mp4';  // the hero video
+    let nextVideo = null;                                  // kept so the browser keeps buffering it
+
+    function prefetch(href) {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = href;
+      document.head.appendChild(link);
+    }
+
+    async function warmNextPage() {
+      // respect visitors who saved data or are on a very slow connection
+      const c = navigator.connection;
+      if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+
+      NEXT_FILES.forEach(prefetch);
+
+      // the hero video: let the browser buffer the beginning of it
+      nextVideo = document.createElement('video');
+      nextVideo.muted = true;
+      nextVideo.preload = 'auto';
+      nextVideo.src = NEXT_VIDEO;
+
+      // the fonts: read the font list, then fetch only the Latin files
+      try {
+        const css = await (await fetch(FONTS_CSS)).text();
+        const latin = /\/\* latin \*\/\s*@font-face\s*\{[^}]*?url\((https:[^)]+)\)/g;
+        let m;
+        while ((m = latin.exec(css))) prefetch(m[1]);
+      } catch (e) {
+        // fonts will simply load normally on the next page
+      }
+    }
+
     let timer = null;
     let bobAnim = null;
     let opened = false;
