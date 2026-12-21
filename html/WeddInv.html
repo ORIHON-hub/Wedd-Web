@@ -235,6 +235,7 @@ footer .btn{display:block;margin:1.5rem auto 0}
 <nav aria-label="Sections">
   <a href="#home">HOME</a>
   <a href="#details">DETAILS</a>
+  <a href="#photos">PHOTOS</a>
   <a href="#rsvp">RSVP</a>
 </nav>
 
@@ -502,7 +503,9 @@ footer .btn{display:block;margin:1.5rem auto 0}
   setInterval(tick, 1000);
 
   // Pages: show one section of the site at a time, driven by the URL hash.
-  const pages = [...document.querySelectorAll(".page")];
+  const SHOW_PHOTOS = false;   // set to true to bring the Photos tab back
+  if (!SHOW_PHOTOS) document.querySelector('nav a[href="#photos"]')?.remove();
+  const pages = [...document.querySelectorAll(".page")].filter(p => SHOW_PHOTOS || p.dataset.page !== "photos");
   const navLinks = [...document.querySelectorAll("nav a")];
   const route = () => {
     const page = pages.find(p => p.dataset.page === location.hash.slice(1)) || pages[0];
