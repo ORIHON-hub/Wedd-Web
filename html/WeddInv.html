@@ -7,7 +7,8 @@
 <meta name="description" content="You are invited to the wedding of Stefano and Coleen on May 20, 2027 at Santa Fe Beach Club, Bantayan Island.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Italianno&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Italianno&family=Jost:wght@300;400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Italianno&family=Jost:wght@300;400&display=swap" rel="stylesheet"></noscript>
 <script>
 /* Enables the fade-in animations (skipped for visitors who prefer reduced motion). */
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("js");
@@ -438,7 +439,7 @@ footer .btn{display:block;margin:1.5rem auto 0}
 </main>
 
 <!-- Background music: path is relative to this file (html/ folder). Song lives in the music/ folder. -->
-<audio id="bg-music" loop preload="metadata">
+<audio id="bg-music" loop preload="none">
   <source src="../music/La%20Vie%20En%20Rose%20Instrumental%20Music.mp3" type="audio/mpeg">
 </audio>
 <button class="music-btn" id="music-btn" type="button" aria-label="Play music" aria-pressed="false">
@@ -579,15 +580,20 @@ footer .btn{display:block;margin:1.5rem auto 0}
     music.paused ? music.play().catch(() => {}) : music.pause();
   });
 
-  music.play().catch(() => {
-    const events = ["pointerdown", "keydown", "touchend"];
-    const startOnInteraction = e => {
-      if (e.target.closest && e.target.closest("#music-btn")) return; // let the button handle itself
-      events.forEach(ev => removeEventListener(ev, startOnInteraction));
-      music.play().catch(() => {});
-    };
-    events.forEach(ev => addEventListener(ev, startOnInteraction));
-  });
+  // Listen for the first tap right away, and try to autoplay once the hero video is ready
+  // (so the music never competes with the video for bandwidth).
+  const tapEvents = ["pointerdown", "keydown", "touchend"];
+  const stopListening = () => tapEvents.forEach(ev => removeEventListener(ev, startOnInteraction));
+  function startOnInteraction(e) {
+    if (e.target.closest && e.target.closest("#music-btn")) return; // let the button handle itself
+    stopListening();
+    music.play().catch(() => {});
+  }
+  tapEvents.forEach(ev => addEventListener(ev, startOnInteraction));
+  Promise.race([
+    video.readyState >= 4 ? Promise.resolve() : new Promise(r => video.addEventListener("canplaythrough", r, { once: true })),
+    new Promise(r => setTimeout(r, 4000))
+  ]).then(() => music.play().then(stopListening).catch(() => {}));
   syncMusicUI();
 
   // Pause the music when the page is hidden (tab switched, window minimized, phone locked)

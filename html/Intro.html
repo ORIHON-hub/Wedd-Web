@@ -7,6 +7,9 @@
   <!-- load the first things the visitor sees right away -->
   <link rel="preload" as="image" href="../image/Bantayan%20Island%20Sunset%20Road%20BG.webp" fetchpriority="high">
   <link rel="preload" as="image" href="../image/frame_02-removebg-preview.webp">
+  <!-- warm up the connection the next page needs for its fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- loads the next page in the background so the transition is instant -->
   <link rel="prefetch" href="WeddInv.html">
   <style>
@@ -140,7 +143,7 @@
     <img src="../image/frame_06-removebg-preview.webp" alt="Couple on a motorcycle" decoding="async">
   </div>
 
-  <img class="letter" src="../image/Lframe1.png" alt="Letter">
+  <img class="letter" alt="Letter">
 
   <div class="fade"></div>
 
@@ -180,19 +183,33 @@
     const dropFrames = Array.from({ length: 13 }, (_, i) => `../image/Lframe${i + 1}.${LFRAME_EXT}`);
     const bobFrames = [`../image/Lframe14.${LFRAME_EXT}`, `../image/Lframe15.${LFRAME_EXT}`];
 
-    // preload every letter frame (kept in a list so the browser doesn't discard them; the GIF is fetched once below)
-    const preloaded = [...dropFrames, ...bobFrames].map(src => {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = src;
-      return img;
-    });
+    // Loading order: first the background and the rider (so the ride starts fast),
+    // then the letter frames and the GIF quietly in the background while the rider crosses.
+    const preloaded = [];
+    function loadSecondary() {
+      [...dropFrames, ...bobFrames].forEach(src => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.fetchPriority = 'low';
+        img.src = src;
+        preloaded.push(img);          // kept in a list so the browser doesn't discard them
+      });
+      // work out where the envelope sits and read the GIF's length, when the browser is idle
+      const idle = window.requestIdleCallback || (fn => setTimeout(fn, 300));
+      idle(() => {
+        [...bobFrames, OPEN_GIF].forEach(src => measure(src).then(m => { measures[src] = m; }));
+        prepareGif(OPEN_GIF);
+      });
+    }
 
     // start the ride only once the background and rider frames are decoded, so nothing pops in
     Promise.race([
       Promise.all([bg, ...rider.querySelectorAll('img')].map(img => img.decode().catch(() => {}))),
       new Promise(resolve => setTimeout(resolve, 4000))     // never wait more than 4 seconds
-    ]).then(() => document.body.classList.add('go'));
+    ]).then(() => {
+      document.body.classList.add('go');
+      loadSecondary();
+    });
 
     // ---------- find where the envelope sits inside an image ----------
     // returns the envelope's horizontal center and bottom edge as fractions of the image, plus its shape
@@ -226,9 +243,6 @@
     }
 
     const measures = {};
-    [...bobFrames, OPEN_GIF].forEach(src => {
-      measure(src).then(m => { measures[src] = m; });
-    });
 
     // ---------- prepare the GIF: read its length and make it play only once ----------
     let gifMs = GIF_FALLBACK_MS;
@@ -236,7 +250,7 @@
 
     async function prepareGif(url) {
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { priority: 'low' });
         const buf = new Uint8Array(await res.arrayBuffer());
 
         // 1) add up every frame's delay to get the real length
@@ -263,8 +277,6 @@
         // if anything fails, the original GIF is used (it will loop)
       }
     }
-    prepareGif(OPEN_GIF);
-
     let timer = null;
     let bobAnim = null;
     let opened = false;
@@ -362,8 +374,8 @@
     function playDrop(x) {
       clearInterval(timer);
       letter.style.left = x + 'px';
-      letter.style.display = 'block';
       letter.src = dropFrames[0];
+      letter.style.display = 'block';
 
       // grow from small to full size over the whole fall
       const fallMs = dropFrames.length * (1000 / DROP_FPS);
