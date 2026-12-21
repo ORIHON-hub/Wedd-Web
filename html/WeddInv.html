@@ -605,6 +605,19 @@ footer .btn{display:block;margin:1.5rem auto 0}
     }
   });
   addEventListener("pagehide", pauseWhenHidden);   // some phone browsers fire this instead
+  document.addEventListener("freeze", pauseWhenHidden);   // Chrome on Android freezes background pages
+
+  // Phones and tablets: some in-app browsers (Messenger, Facebook, Viber) only report
+  // switching apps as the window losing focus, so pause and resume on that too.
+  if (matchMedia("(pointer: coarse)").matches) {
+    addEventListener("blur", pauseWhenHidden);
+    addEventListener("focus", () => {
+      if (resumeAfterHidden && !document.hidden) {
+        resumeAfterHidden = false;
+        music.play().catch(() => {});
+      }
+    });
+  }
 
   // Back to top button in the footer.
   document.getElementById("to-top").addEventListener("click", () => {
