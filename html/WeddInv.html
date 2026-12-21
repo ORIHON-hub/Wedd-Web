@@ -118,8 +118,8 @@ nav a[aria-current="page"]{border-bottom:1px solid currentColor}
 /* ---------- RSVP call-to-action ---------- */
 .cta{position:relative;overflow:hidden;background:var(--beige-light)}
 .cta h2{max-width:36rem;margin-inline:auto}
-.cta .btn{position:relative;z-index:1}
-.pearl{position:absolute;right:-6rem;bottom:-7rem;width:22rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ece4d3 45%,#bdb09a 100%);box-shadow:inset -20px -24px 50px rgba(120,100,70,.35);opacity:.9}
+.cta > *:not(.pearl){position:relative;z-index:1}
+.pearl{position:absolute;z-index:0;pointer-events:none;right:-6rem;bottom:-7rem;width:22rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ece4d3 45%,#bdb09a 100%);box-shadow:inset -20px -24px 50px rgba(120,100,70,.35);opacity:.9}
 
 /* ---------- details ---------- */
 .details-hd{height:18rem;display:grid;place-items:center;padding:0;background:linear-gradient(rgba(60,45,30,.35),rgba(60,45,30,.35)),url("../image/Detail%20BG.jpg") center/cover no-repeat var(--sand)}
@@ -267,8 +267,8 @@ footer .btn{display:block;margin:1.5rem auto 0}
   <h2>A new <em>chapter</em></h2>
   <p>As we begin this beautiful journey together, we would be honored to have you by our side as we celebrate one of the most meaningful days of our lives.</p>
   <div class="env">
-    <img class="env-img" src="../image/Elegant%20Blue-Gray%20Wedding%20Invitation%20Envelope.png" alt="Wedding invitation envelope for Stefano and Coleen">
-    <img class="env-logo" src="../image/S%26C%20logo.png" alt="S&amp;C monogram">
+    <img loading="lazy" decoding="async" class="env-img" src="../image/Elegant%20Blue-Gray%20Wedding%20Invitation%20Envelope.png" alt="Wedding invitation envelope for Stefano and Coleen">
+    <img loading="lazy" decoding="async" class="env-logo" src="../image/S%26C%20logo.png" alt="S&amp;C monogram">
     <div class="polaroid"><div class="photo"></div></div>
   </div>
   <a class="btn" href="#details">VIEW DETAILS</a>
@@ -276,7 +276,7 @@ footer .btn{display:block;margin:1.5rem auto 0}
 
 <section class="count">
   <!-- Video path is relative to this file (html/ folder). If it can't load, the beige gradient stays. -->
-  <video class="count-video" id="count-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+  <video class="count-video" id="count-video" muted loop playsinline preload="none" aria-hidden="true">
     <source src="../video/Countdown.mp4" type="video/mp4">
   </video>
   <small>UNTIL WE SAY “I DO”</small>
@@ -313,7 +313,7 @@ footer .btn{display:block;margin:1.5rem auto 0}
 <div class="details-hd"><h2>The <em>Details</em></h2></div>
 <section class="venue-section">
   <div class="wrap venue">
-    <img class="venue-img" src="../image/Santa%20Fe.jpg" alt="Santa Fe Beach Club, Bantayan Island">
+    <img loading="lazy" decoding="async" class="venue-img" src="../image/Santa%20Fe.jpg" alt="Santa Fe Beach Club, Bantayan Island">
     <div>
       <h3>Santa Fe Beach Club</h3>
       <p>Thursday, 20 May 2027 · 4:30 PM</p>
@@ -339,18 +339,18 @@ footer .btn{display:block;margin:1.5rem auto 0}
   <h3 class="sub">Ladies</h3>
   <p>Long, elegant dresses in soft pastel shades. We encourage simple silhouettes, minimal prints.</p>
   <div class="sw" aria-label="Ladies’ color palette">
-    <div><img src="../image/dusty-pink-shell.png" alt="">Dusty Pink</div>
-    <div><img src="../image/soft-peach-shell.png" alt="">Soft Peach</div>
-    <div><img src="../image/butter-yellow-shell.png" alt="">Butter Yellow</div>
-    <div><img src="../image/pale-mint-green-shell.png" alt="">Pale Mint Green</div>
-    <div><img src="../image/powder-blue-shell.png" alt="">Powder Blue</div>
-    <div><img src="../image/soft-lavender-shell.png" alt="">Soft Lavender</div>
+    <div><img loading="lazy" decoding="async" src="../image/dusty-pink-shell.png" alt="">Dusty Pink</div>
+    <div><img loading="lazy" decoding="async" src="../image/soft-peach-shell.png" alt="">Soft Peach</div>
+    <div><img loading="lazy" decoding="async" src="../image/butter-yellow-shell.png" alt="">Butter Yellow</div>
+    <div><img loading="lazy" decoding="async" src="../image/pale-mint-green-shell.png" alt="">Pale Mint Green</div>
+    <div><img loading="lazy" decoding="async" src="../image/powder-blue-shell.png" alt="">Powder Blue</div>
+    <div><img loading="lazy" decoding="async" src="../image/soft-lavender-shell.png" alt="">Soft Lavender</div>
   </div>
   <h3 class="sub">Gentlemen</h3>
   <p>White tops paired with tailored trousers in nude, beige or sand tones.</p>
   <div class="sw" aria-label="Gentlemen’s color palette">
-    <div><img src="../image/nude-beige-shell.png" alt="">Nude Beige</div>
-    <div><img src="../image/white-shell.png" alt="">White</div>
+    <div><img loading="lazy" decoding="async" src="../image/nude-beige-shell.png" alt="">Nude Beige</div>
+    <div><img loading="lazy" decoding="async" src="../image/white-shell.png" alt="">White</div>
   </div>
   <p class="note">Note: To preserve the atmosphere of our celebration, we kindly ask everyone to refrain from casual attire, including T-shirts, shorts and denim.</p>
 </section>
@@ -361,30 +361,30 @@ footer .btn{display:block;margin:1.5rem auto 0}
     <p>For guests travelling to Bantayan Island, here are a few recommended places to stay around Santa Fe.</p>
     <ul class="lodging">
       <li><a class="stay" href="https://www.soranaislandvillas.com/" target="_blank" rel="noopener">
-        <span class="pic"><img src="../image/SoranaVilla.jpg" alt="Sorana Island Villas" onerror="this.style.display='none'"></span>
+        <span class="pic"><img loading="lazy" decoding="async" src="../image/SoranaVilla.jpg" alt="Sorana Island Villas" onerror="this.style.display='none'"></span>
         <span class="name">Sorana Island Villas</span></a></li>
       <li><a class="stay" href="https://amihanbeachcabanas.com/" target="_blank" rel="noopener">
-        <span class="pic"><img src="../image/AmihanBeach.jpg" alt="Amihan Beach Cabanas" onerror="this.style.display='none'"></span>
+        <span class="pic"><img loading="lazy" decoding="async" src="../image/AmihanBeach.jpg" alt="Amihan Beach Cabanas" onerror="this.style.display='none'"></span>
         <span class="name">Amihan Beach Cabanas</span></a></li>
       <li><a class="stay" href="https://www.kotabeachresort.com/" target="_blank" rel="noopener">
-        <span class="pic"><img src="../image/KotaBeach.webp" alt="Kota Beach Resort" onerror="this.style.display='none'"></span>
+        <span class="pic"><img loading="lazy" decoding="async" src="../image/KotaBeach.webp" alt="Kota Beach Resort" onerror="this.style.display='none'"></span>
         <span class="name">Kota Beach Resort</span></a></li>
       <li><a class="stay" href="https://www.facebook.com/anayabeachresort/" target="_blank" rel="noopener">
-        <span class="pic"><img src="../image/AnayaResort.jpg" alt="Anaya Beach Resort" onerror="this.style.display='none'"></span>
+        <span class="pic"><img loading="lazy" decoding="async" src="../image/AnayaResort.jpg" alt="Anaya Beach Resort" onerror="this.style.display='none'"></span>
         <span class="name">Anaya Beach Resort</span></a></li>
       <li><a class="stay" href="https://anikaislandresort.com/accommodation/" target="_blank" rel="noopener">
-        <span class="pic"><img src="../image/AnikaResort.png" alt="Anika Island Resort" onerror="this.style.display='none'"></span>
+        <span class="pic"><img loading="lazy" decoding="async" src="../image/AnikaResort.png" alt="Anika Island Resort" onerror="this.style.display='none'"></span>
         <span class="name">Anika Island Resort</span></a></li>
     </ul>
     <p>We do not recommend booking accommodations at our wedding venue. Please arrange your stay at a nearby resort.</p>
 
     <h2 style="margin-top:4rem">Getting <em>there</em></h2>
     <ol class="tl">
-      <li class="ev"><img class="veh" src="../image/airplane.png" alt="" aria-hidden="true"><time>1–1.5 hrs</time><h3>FLY TO CEBU</h3><p>Fly to Mactan-Cebu International Airport, then take a taxi or Grab to Cebu North Bus Terminal.</p></li>
-      <li class="ev"><img class="veh" src="../image/bus.png" alt="" aria-hidden="true"><time>3–4 hrs</time><h3>BUS TO HAGNAYA</h3><p>Ride a Ceres Liner bus to Hagnaya Port, or arrange a private van.</p></li>
-      <li class="ev"><img class="veh" src="../image/ferry.png" alt="" aria-hidden="true"><time>1.5–2 hrs</time><h3>FERRY TO SANTA FE</h3><p>Take a ferry bound for Santa Fe, Bantayan Island.</p></li>
-      <li class="ev"><img class="veh" src="../image/tricycle_1.png" alt="" aria-hidden="true"><time>10–20 min</time><h3>TRICYCLE</h3><p>Take a local tricycle or arrange a resort transfer.</p></li>
-      <li class="ev"><img class="veh" src="../image/tricycle_2.png" alt="" aria-hidden="true" style="transform:scaleX(-1)"><time>Arrival</time><h3>THE VENUE</h3><p>Take a local tricycle to Santa Fe Beach Club, Bantayan Island, Cebu.</p></li>
+      <li class="ev"><img loading="lazy" decoding="async" class="veh" src="../image/airplane.png" alt="" aria-hidden="true"><time>1–1.5 hrs</time><h3>FLY TO CEBU</h3><p>Fly to Mactan-Cebu International Airport, then take a taxi or Grab to Cebu North Bus Terminal.</p></li>
+      <li class="ev"><img loading="lazy" decoding="async" class="veh" src="../image/bus.png" alt="" aria-hidden="true"><time>3–4 hrs</time><h3>BUS TO HAGNAYA</h3><p>Ride a Ceres Liner bus to Hagnaya Port, or arrange a private van.</p></li>
+      <li class="ev"><img loading="lazy" decoding="async" class="veh" src="../image/ferry.png" alt="" aria-hidden="true"><time>1.5–2 hrs</time><h3>FERRY TO SANTA FE</h3><p>Take a ferry bound for Santa Fe, Bantayan Island.</p></li>
+      <li class="ev"><img loading="lazy" decoding="async" class="veh" src="../image/tricycle_1.png" alt="" aria-hidden="true"><time>10–20 min</time><h3>TRICYCLE</h3><p>Take a local tricycle or arrange a resort transfer.</p></li>
+      <li class="ev"><img loading="lazy" decoding="async" class="veh" src="../image/tricycle_2.png" alt="" aria-hidden="true" style="transform:scaleX(-1)"><time>Arrival</time><h3>THE VENUE</h3><p>Take a local tricycle to Santa Fe Beach Club, Bantayan Island, Cebu.</p></li>
     </ol>
     <p>Your presence will make our special day even more meaningful.</p>
   </div>
@@ -438,7 +438,7 @@ footer .btn{display:block;margin:1.5rem auto 0}
 </main>
 
 <!-- Background music: path is relative to this file (html/ folder). Song lives in the music/ folder. -->
-<audio id="bg-music" loop preload="auto">
+<audio id="bg-music" loop preload="metadata">
   <source src="../music/La%20Vie%20En%20Rose%20Instrumental%20Music.mp3" type="audio/mpeg">
 </audio>
 <button class="music-btn" id="music-btn" type="button" aria-label="Play music" aria-pressed="false">
@@ -448,7 +448,7 @@ footer .btn{display:block;margin:1.5rem auto 0}
 
 <div class="lb" id="lb"><img alt=""></div>
 <footer>
-  <img class="footer-logo" src="../image/S%26C%20logo.png" alt="S&amp;C monogram">
+  <img loading="lazy" decoding="async" class="footer-logo" src="../image/S%26C%20logo.png" alt="S&amp;C monogram">
   <button class="btn sm" id="to-top" type="button">BACK TO TOP</button>
 </footer>
 
@@ -477,6 +477,18 @@ footer .btn{display:block;margin:1.5rem auto 0}
     if (reduceMotion()) countVideo.pause();
   });
 
+  // Play each background video only while it is on screen (saves battery and data).
+  if (!reduceMotion()) {
+    const videoWatcher = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        const v = e.target.querySelector("video");
+        e.isIntersecting ? v.play().catch(() => {}) : v.pause();
+      });
+    }, { threshold: 0.1 });
+    videoWatcher.observe(hero);
+    videoWatcher.observe(countSection);
+  }
+
   // Countdown to May 20, 2027, 4:30 PM Philippine time.
   const target = new Date("2027-05-20T16:30:00+08:00").getTime();
   const units = [["cd-d", 864e5], ["cd-h", 36e5], ["cd-m", 6e4], ["cd-s", 1e3]];
@@ -502,7 +514,6 @@ footer .btn{display:block;margin:1.5rem auto 0}
     if (route.last !== undefined && route.last !== name) page.querySelectorAll(".in").forEach(el => el.classList.remove("in"));
     route.last = name;
     navLinks.forEach(a => a.getAttribute("href") === "#" + name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-    if (name === "home" && !reduceMotion()) [video, countVideo].forEach(v => v.play().catch(() => {}));
     scrollTo({ top: 0, behavior: "instant" });
   };
   addEventListener("hashchange", route);

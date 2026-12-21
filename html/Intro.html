@@ -4,7 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Our Wedding Invitation</title>
-  <link rel="prefetch" href="WeddInv.html">   <!-- loads the next page in the background so the transition is instant -->
+  <!-- load the first things the visitor sees right away -->
+  <link rel="preload" as="image" href="../image/Bantayan%20Island%20Sunset%20Road%20BG.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="../image/frame_02-removebg-preview.webp">
+  <!-- loads the next page in the background so the transition is instant -->
+  <link rel="prefetch" href="WeddInv.html">
   <style>
     html, body {
       margin: 0;
@@ -45,6 +49,8 @@
       width: var(--rw);
       aspect-ratio: 1 / 1;
       animation: rideLeft var(--ride-speed) linear 1 forwards;
+      animation-play-state: paused;              /* starts once the images are ready (see script) */
+      will-change: transform;
     }
 
     @media (orientation: portrait) {
@@ -58,6 +64,7 @@
       height: 100%;
       opacity: 0;
       animation: showFrame var(--cycle) steps(1) infinite;
+      animation-play-state: inherit;
     }
 
     .rider img:nth-child(1) { animation-delay: 0s; }
@@ -99,6 +106,15 @@
       filter: brightness(1.08);
     }
 
+    body.go .rider { animation-play-state: running; }
+
+    /* visitors who prefer less motion: quicker ride, no frame flicker */
+    @media (prefers-reduced-motion: reduce) {
+      .rider { --ride-speed: 2.5s; }
+      .rider img { animation: none; }
+      .rider img:last-child { opacity: 1; }
+    }
+
     /* smooth fade into the next page */
     .fade {
       position: fixed;
@@ -114,14 +130,14 @@
   </style>
 </head>
 <body>
-  <img class="bg" src="../image/Bantayan Island Sunset Road BG.png" alt="">
+  <img class="bg" src="../image/Bantayan Island Sunset Road BG.webp" alt="" fetchpriority="high" decoding="async">
 
   <div class="rider">
-    <img src="../image/frame_02-removebg-preview.png" alt="">
-    <img src="../image/frame_03-removebg-preview.png" alt="">
-    <img src="../image/frame_04-removebg-preview.png" alt="">
-    <img src="../image/frame_05-removebg-preview.png" alt="">
-    <img src="../image/frame_06-removebg-preview.png" alt="Couple on a motorcycle">
+    <img src="../image/frame_02-removebg-preview.webp" alt="" decoding="async">
+    <img src="../image/frame_03-removebg-preview.webp" alt="" decoding="async">
+    <img src="../image/frame_04-removebg-preview.webp" alt="" decoding="async">
+    <img src="../image/frame_05-removebg-preview.webp" alt="" decoding="async">
+    <img src="../image/frame_06-removebg-preview.webp" alt="Couple on a motorcycle" decoding="async">
   </div>
 
   <img class="letter" src="../image/Lframe1.png" alt="Letter">
@@ -160,11 +176,23 @@
     const fade = document.querySelector('.fade');
     fade.style.transition = `opacity ${FADE_MS}ms ease`;
 
-    const dropFrames = Array.from({ length: 13 }, (_, i) => `../image/Lframe${i + 1}.png`);
-    const bobFrames = ['../image/Lframe14.png', '../image/Lframe15.png'];
+    const LFRAME_EXT = 'png';       // change to 'webp' after converting the Lframe images
+    const dropFrames = Array.from({ length: 13 }, (_, i) => `../image/Lframe${i + 1}.${LFRAME_EXT}`);
+    const bobFrames = [`../image/Lframe14.${LFRAME_EXT}`, `../image/Lframe15.${LFRAME_EXT}`];
 
-    // preload every frame and the GIF so nothing flickers or lags
-    [...dropFrames, ...bobFrames, OPEN_GIF].forEach(src => { new Image().src = src; });
+    // preload every letter frame (kept in a list so the browser doesn't discard them; the GIF is fetched once below)
+    const preloaded = [...dropFrames, ...bobFrames].map(src => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      return img;
+    });
+
+    // start the ride only once the background and rider frames are decoded, so nothing pops in
+    Promise.race([
+      Promise.all([bg, ...rider.querySelectorAll('img')].map(img => img.decode().catch(() => {}))),
+      new Promise(resolve => setTimeout(resolve, 4000))     // never wait more than 4 seconds
+    ]).then(() => document.body.classList.add('go'));
 
     // ---------- find where the envelope sits inside an image ----------
     // returns the envelope's horizontal center and bottom edge as fractions of the image, plus its shape
@@ -359,22 +387,17 @@
       }, 1000 / DROP_FPS);
     }
 
-    // watch the rider and drop the letter when it crosses the middle of the screen
-    let prevX = null;
-    let dropped = false;
+    // drop the letter when the rider reaches the middle of the screen.
+    // The ride is symmetric (right edge to left edge), so the middle is exactly 50% of the animation.
+    const rideAnim = rider.getAnimations().find(a => a.animationName === 'rideLeft');
 
     function tick() {
-      const r = rider.getBoundingClientRect();
-      const x = r.left + r.width / 2;
-      const mid = window.innerWidth / 2;
-
-      if (prevX !== null && prevX > mid && x <= mid) {
-        dropped = true;
-        playDrop(x);
+      const p = rideAnim ? rideAnim.effect.getComputedTiming().progress : 1;
+      if (p >= 0.5) {
+        playDrop(window.innerWidth / 2);
+        return;
       }
-      prevX = x;
-
-      if (!dropped) requestAnimationFrame(tick);   // stop checking after the drop
+      requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
 
